@@ -1,0 +1,23 @@
+# 학습 결과물 (용량이 커서 올리지 않음)
+out-*/
+merged-*/
+*.log
+
+# AI Hub 데이터 (이용정책상 다른 사람에게 제공할 수 없음)
+data/
+aihubshell
+
+# 녹음 파일과 실제 목록 (목소리는 개인정보라 올리지 않음)
+domains/*/audio/
+domains/*/list.csv
+*.wav
+*.m4a
+*.mp3
+
+# 문장별 인식 결과
+results/*.csv
+
+# 환경
+.venv/
+__pycache__/
+.env
