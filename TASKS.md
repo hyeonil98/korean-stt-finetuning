@@ -4,7 +4,7 @@ GCP L4(24GB) 서버에서 위에서부터 차례로 진행합니다. 끝난 항�
 
 **답하려는 질문:** 최신 공개 모델(Cohere Transcribe 2.0)을 그대로 쓰는 게 나을까, Whisper를 분야에 맞게 튜닝하는 게 나을까?
 
-**지금 상태:** 코드는 작은 임시 모델로 흐름만 확인했습니다. 실제 모델과 GPU에서는 아직 한 번도 돌리지 않았습니다.
+**지금 상태:** 1~7번과 README 정리가 끝났습니다. 녹음과 AI Hub 음성을 직접 듣는 확인이 남았습니다. 자세한 과정은 [docs/진행기록.md](docs/진행기록.md)에 있습니다.
 
 ## 꼭 지킬 것
 
@@ -21,13 +21,13 @@ GCP L4(24GB) 서버에서 위에서부터 차례로 진행합니다. 끝난 항�
 
 ## 0. 서버 준비
 
-- [ ] GitHub에 코드가 올라가 있는지 확인
-- [ ] AI Hub 가입, 데이터 신청, API 키 발급을 미리 해 두기 (4번에서 씀. 승인을 기다리는 동안 1~3번 진행)
+- [x] GitHub에 코드가 올라가 있는지 확인
+- [x] AI Hub 가입, 데이터 신청, API 키 발급을 미리 해 두기 (4번에서 씀. 승인을 기다리는 동안 1~3번 진행)
   - [데이터 페이지](https://aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&aihubDataSe=data&dataSetSn=208)에서 다운로드 버튼을 눌러 신청
   - [오픈 API 페이지](https://aihub.or.kr/devsport/apishell/list.do?currMenu=403&topMenu=100)에서 키 발급 (이메일로 옴)
-- [ ] 서버 영역 확인: AI Hub 데이터를 쓰려면 `asia-northeast3-a` 또는 `asia-northeast3-b`(서울)
-- [ ] GPU와 디스크 확인: `nvidia-smi`에 L4가 보이고 여유 공간이 150GB 이상 (AI Hub를 빼면 50GB)
-- [ ] 설치
+- [x] 서버 영역 확인: AI Hub 데이터를 쓰려면 `asia-northeast3-a` 또는 `asia-northeast3-b`(서울)
+- [x] GPU와 디스크 확인: `nvidia-smi`에 L4가 보이고 여유 공간이 150GB 이상 (AI Hub를 빼면 50GB)
+- [x] 설치
 
 ```bash
 sudo apt update && sudo apt install -y ffmpeg tmux unzip python3-venv
@@ -45,54 +45,54 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 
 모델과 데이터는 처음 실행할 때 자동으로 내려받습니다.
 
-- [ ] Whisper turbo
+- [x] Whisper turbo
 
 ```bash
 python evaluate_stt.py openai/whisper-large-v3-turbo zeroth
 python evaluate_stt.py openai/whisper-large-v3-turbo fleurs
 ```
 
-- [ ] Whisper small (연습 학습 비교용)
+- [x] Whisper small (연습 학습 비교용)
 
 ```bash
 python evaluate_stt.py openai/whisper-small zeroth
 ```
 
-- [ ] Transcribe 2.0
+- [x] Transcribe 2.0
 
 ```bash
 python evaluate_stt.py CohereLabs/cohere-transcribe-2.0 zeroth
 python evaluate_stt.py CohereLabs/cohere-transcribe-2.0 fleurs
 ```
 
-- [ ] `results/`의 CSV를 모델마다 20줄쯤 읽어 보기. 빈 줄, 영어로 나온 문장, 같은 말 반복이 없는지 확인
+- [x] `results/`의 CSV를 모델마다 20줄쯤 읽어 보기. 빈 줄, 영어로 나온 문장, 같은 말 반복이 없는지 확인
 
 **완료 기준:** 점수 다섯 개가 기록에 있다. Transcribe 2.0의 FLEURS CER이 모델 카드에 적힌 한국어 수치 2.28%와 크게 다르면 평가 코드부터 의심한다. 문장부호와 띄어쓰기 처리 차이로 조금 다른 것은 괜찮다.
 
 ## 2. 의료 문장 평가
 
-- [ ] 문장 50개를 지어 녹음하기. 실제 환자 정보는 쓰지 않음. 준비 방법은 `domains/medical/README.md`
-- [ ] 녹음한 PC에서 서버로 옮기기 (GitHub에는 올라가지 않음)
+- [x] 문장 50개를 지어 녹음하기. 실제 환자 정보는 쓰지 않음. 준비 방법은 `domains/medical/README.md`
+- [x] 녹음한 PC에서 서버로 옮기기 (GitHub에는 올라가지 않음)
 
 ```bash
 # PC에서 실행. 서버 이름과 영역은 본인 것으로 바꾼다
 gcloud compute scp --recurse domains/medical/audio domains/medical/list.csv 서버이름:~/korean-stt-finetuning/domains/medical/ --zone 영역
 ```
 
-- [ ] 학습 전 점수 재기
+- [x] 학습 전 점수 재기
 
 ```bash
 python evaluate_stt.py openai/whisper-large-v3-turbo medical
 python evaluate_stt.py CohereLabs/cohere-transcribe-2.0 medical
 ```
 
-- [ ] 틀린 용어를 `domains/medical/README.md` 표에 정리
+- [x] 틀린 용어를 `domains/medical/README.md` 표에 정리
 
 **완료 기준:** 두 모델의 의료 CER과 자주 틀린 용어 목록이 있다. 녹음이 늦어지면 3번을 먼저 해도 된다.
 
 ## 3. 연습 학습 (small)
 
-- [ ] 100스텝만 돌려 오류와 속도 확인
+- [x] 100스텝만 돌려 오류와 속도 확인
 
 ```bash
 tmux new -s train                 # 빠져나오기 Ctrl+b 다음 d, 돌아오기 tmux attach -t train
@@ -100,8 +100,8 @@ source .venv/bin/activate
 python train.py small 100
 ```
 
-- [ ] 걸린 시간과 `nvidia-smi`의 메모리 사용량 기록
-- [ ] 2000스텝 학습 후 평가
+- [x] 걸린 시간과 `nvidia-smi`의 메모리 사용량 기록
+- [x] 2000스텝 학습 후 평가
 
 ```bash
 python train.py small 2000
@@ -121,13 +121,13 @@ python evaluate_stt.py ./merged-small zeroth
 | Validation 라벨링데이터.zip | 149.59MB | 48759 |
 | Validation 의료진_의사_1.zip | 8.02GB | 48761 |
 
-- [ ] 서버가 서울 리전인지 다시 확인
+- [x] 서버가 서울 리전인지 다시 확인
 
 ```bash
 curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/zone; echo
 ```
 
-- [ ] 내려받기 (승인이 끝나야 됨)
+- [x] 내려받기 (승인이 끝나야 됨)
 
 ```bash
 mkdir -p ~/aihub && cd ~/aihub
@@ -139,16 +139,16 @@ find . -name "*.zip"                          # 남아 있으면 아직 안 풀�
 find . -name "*.zip" -execdir unzip -q -n {} \;
 ```
 
-- [ ] 학습용 2만 문장, 평가용 500문장 뽑기
+- [x] 학습용 2만 문장, 평가용 500문장 뽑기
 
 ```bash
 cd ~/korean-stt-finetuning
 python prepare_aihub.py ~/aihub
 ```
 
-- [ ] 출력된 정답 문장 10개를 읽어 보기. 숫자나 영어 표기가 Zeroth와 다르면 메모에 적기
+- [x] 출력된 정답 문장 10개를 읽어 보기. 숫자나 영어 표기가 Zeroth와 다르면 메모에 적기
 - [ ] 음성 몇 개를 직접 듣고 정답 문장과 맞는지 확인
-- [ ] 학습 전 점수
+- [x] 학습 전 점수
 
 ```bash
 python evaluate_stt.py openai/whisper-large-v3-turbo aihub-medical
@@ -163,25 +163,25 @@ python evaluate_stt.py CohereLabs/cohere-transcribe-2.0 aihub-medical
 
 두 번 학습해서 의료 데이터를 넣은 효과를 따로 봅니다. AI Hub 승인이 늦어지면 (가)만 먼저 합니다.
 
-- [ ] 100스텝으로 메모리와 속도 확인하고 2000스텝에 걸릴 시간 계산
+- [x] 100스텝으로 메모리와 속도 확인하고 2000스텝에 걸릴 시간 계산
 
 ```bash
 python train.py turbo 100
 ```
 
-- [ ] (가) Zeroth만 학습
+- [x] (가) Zeroth만 학습
 
 ```bash
 python train.py turbo 2000 2>&1 | tee train-turbo.log
 ```
 
-- [ ] (나) Zeroth + AI Hub 의료 학습
+- [x] (나) Zeroth + AI Hub 의료 학습
 
 ```bash
 python train.py turbo 2000 --extra data/aihub-medical 2>&1 | tee train-turbo-aihub.log
 ```
 
-- [ ] 평가
+- [x] 평가
 
 ```bash
 for m in ./merged-turbo ./merged-turbo-aihub-medical; do
@@ -197,8 +197,8 @@ done
 
 아래부터는 5번에서 의료 점수가 가장 좋았던 모델을 씁니다. 예시는 (나) 기준입니다.
 
-- [ ] `domains/medical/terms.txt` 만들기 (`terms.example.txt` 참고)
-- [ ] 힌트를 넣고 평가
+- [x] `domains/medical/terms.txt` 만들기 (`terms.example.txt` 참고)
+- [x] 힌트를 넣고 평가
 
 ```bash
 python evaluate_stt.py ./merged-turbo-aihub-medical medical --hint domains/medical/terms.txt
@@ -208,7 +208,7 @@ python evaluate_stt.py ./merged-turbo-aihub-medical medical --hint domains/medic
 
 ## 7. vLLM 서빙
 
-- [ ] 가상환경을 따로 만들어 실행
+- [x] 가상환경을 따로 만들어 실행 (기존 vLLM 이미지로 대신함)
 
 ```bash
 python3 -m venv ~/serve && source ~/serve/bin/activate
@@ -216,23 +216,23 @@ pip install "vllm[audio]"
 vllm serve ./merged-turbo-aihub-medical --served-model-name whisper-ko --host 127.0.0.1 --port 8000
 ```
 
-- [ ] 다른 창에서 호출
+- [x] 다른 창에서 호출
 
 ```bash
 curl http://127.0.0.1:8000/v1/audio/transcriptions \
   -F file=@domains/medical/audio/001.wav -F model=whisper-ko -F language=ko
 ```
 
-- [ ] 5초, 10초, 30초 음성의 응답 시간 재기
-- [ ] 동시에 1개, 4개, 8개를 보냈을 때 응답 시간 재기
+- [x] 5초, 10초, 30초 음성의 응답 시간 재기
+- [x] 동시에 1개, 4개, 8개를 보냈을 때 응답 시간 재기
 
 **완료 기준:** 응답 시간 표가 있다. 8000번 포트는 인터넷에 열지 않는다.
 
 ## 8. 정리
 
-- [ ] `README.md` 결과표 채우고 "진행 중" 문구 지우기
-- [ ] README에 결론, 틀린 예시, 잘 안 된 것과 이유 적기
-- [ ] 커밋 전 `git status`로 녹음 파일이나 모델, AI Hub 데이터가 들어가지 않았는지 확인
+- [x] `README.md` 결과표 채우고 "진행 중" 문구 지우기
+- [x] README에 결론, 틀린 예시, 잘 안 된 것과 이유 적기
+- [x] 커밋 전 `git status`로 녹음 파일이나 모델, AI Hub 데이터가 들어가지 않았는지 확인
 - [ ] push한 뒤 VM 중지
 
 ## 막혔을 때
@@ -253,25 +253,41 @@ CER은 낮을수록 좋습니다.
 
 | 모델 | zeroth | fleurs | aihub-medical | medical | 날짜 |
 |---|---|---|---|---|---|
-| whisper-small 원본 | | - | - | - | |
-| whisper-small 튜닝 | | - | - | - | |
-| whisper-large-v3-turbo 원본 | | | | | |
-| turbo 튜닝 (가) Zeroth | | | | | |
-| turbo 튜닝 (나) Zeroth + AI Hub | | | | | |
-| 고른 모델 + 힌트 | - | - | - | | |
-| cohere-transcribe-2.0 | | | | | |
+| whisper-small 원본 | 0.1033 | - | - | - | 2026-12-23 |
+| whisper-small 튜닝 | 0.0658 | - | - | - | 2026-12-23 |
+| whisper-large-v3-turbo 원본 | 0.0447 | 0.0516 | 0.0465 | 0.0805 | 2026-12-23 |
+| turbo 튜닝 (가) Zeroth | 0.0287 | 0.0673 | 0.0500 | 0.0572 | 2026-12-23 |
+| turbo 튜닝 (가) 250스텝 재학습 | 0.0286 | 0.0670 | 0.0506 | 0.0514 | 2026-12-23 |
+| turbo 튜닝 (나) Zeroth + AI Hub | 0.0282 | 0.0674 | 0.0261 | 0.0563 | 2026-12-23 |
+| (나) + 힌트 | - | - | 0.0275 | 0.0533 | 2026-12-23 |
+| cohere-transcribe-2.0 | 0.0475 | 0.0397 | 0.0295 | 0.0475 | 2026-12-23 |
 
 | 학습 | 스텝 | 걸린 시간 | GPU 메모리 | 메모 |
 |---|---|---|---|---|
-| small | | | | |
-| turbo (가) | | | | |
-| turbo (나) | | | | |
+| small | 2000 | 31분 42초 | 13,066MiB | 확인용 점수가 가장 좋았던 1000스텝 모델을 저장함 |
+| turbo (가) | 2000 | 120분 37초 | 22,598MiB | 확인용 점수가 가장 좋았던 500스텝 모델을 저장함 |
+| turbo (가) 재학습 | 250 | 16분 15초 | 22,018MiB | fleurs가 나빠져 스텝을 줄임. 결과는 2000스텝과 같음 |
+| turbo (나) | 2000 | 125분 49초 | 21,412MiB | 확인용 점수가 가장 좋았던 2000스텝 모델을 저장함 |
 
 | AI Hub 데이터 | 문장 수 | 시간 | 화자 수 |
 |---|---|---|---|
-| 학습용 | | | |
-| 평가용 | | | |
+| 학습용 | 20,000 | 15.2시간 | 104 |
+| 평가용 | 500 | 0.3시간 | 73 |
 
 ### 메모
 
-- 
+- 직접 만든 추가 평가 medical-it(50문장) CER: turbo 원본 0.0897, (가) 0.0509, (가) 250스텝 0.0543, (나) 0.0543, Cohere 0.0647
+- medical과 medical-it에 대본과 다르게 읽은 것으로 의심되는 문장이 있음. 직접 듣고 정답을 확인하기 전까지는 잠정 점수임
+- Zeroth 학습 데이터에 평가 문장이 섞여 있어 `train.py`에서 뺐음 (22,263개 중 3,030개)
+- fleurs는 정답에 읽지 않는 영문 병기가 있어 절대 수치가 실제보다 나쁘게 나옴
+- 문제와 결정 이유는 [docs/진행기록.md](docs/진행기록.md), 명령별 시간과 메모리는 [docs/실행기록.md](docs/실행기록.md)
+- 의료 힌트는 넣은 용어만 좋아지고 전체 점수 차이는 분명하지 않음
+- 튜닝 모델은 말 중간에서 잘린 음성에서 같은 말을 반복하는 일이 원본보다 많음 (209개 중 (나) 9개, 원본 1개)
+
+### 응답 시간 (vLLM, (나) 모델)
+
+| 음성 길이 | 동시 1개 (중앙값 / 95%) | 동시 4개 | 동시 8개 |
+|---|---|---|---|
+| 5초 | 0.14 / 0.23초 | 0.24 / 0.64초 | 0.41 / 2.94초 |
+| 10초 | 0.19 / 0.22초 | 0.38 / 0.56초 | 0.65 / 0.91초 |
+| 30초 | 0.39 / 0.44초 | 0.62 / 0.73초 | 0.89 / 1.19초 |
