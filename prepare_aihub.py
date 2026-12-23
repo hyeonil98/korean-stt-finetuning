@@ -46,8 +46,8 @@ def read_row(wav, label, skipped):
         # 배포된 예시에 마지막 쉼표가 남아 있어 지우고 읽는다
         info = json.loads(re.sub(r",(\s*})", r"\1", Path(label).read_text(encoding="utf-8-sig")))
         text = info["전사정보"]["LabelText"].strip()
-        who = info["화자정보"]
-        speaker = tuple(who[k] for k in ("SpeakerName", "Gender", "Age", "Region"))
+        # 실제 라벨에는 SpeakerName이 없다. 파일 이름 앞부분(HB_0216-1166-...)이 화자 번호다
+        speaker = Path(wav).stem.split("-")[0]
     except (ValueError, KeyError):
         skipped["라벨을 읽지 못함"] += 1
         return None
