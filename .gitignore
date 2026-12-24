@@ -1,23 +1,47 @@
-# 학습 결과물 (용량이 커서 올리지 않음)
+# 저장소에 올리면 안 되는 것들. 왜 막는지를 같이 적어 둔다.
+
+# --- 학습 산출물 (용량) ---
 out-*/
 merged-*/
-*.log
 
-# AI Hub 데이터 (이용정책상 다른 사람에게 제공할 수 없음)
+# --- AI Hub 원본 데이터 ---
+# 이용정책상 제3자에게 제공할 수 없다. 압축본이 실수로 섞이는 것까지 막는다.
 data/
 aihubshell
+*.zip
+*.tar
+*.tar.*
 
-# 녹음 파일과 실제 목록 (목소리는 개인정보라 올리지 않음)
+# --- 녹음 파일과 실제 정답 목록 ---
+# 목소리는 그 자체가 개인정보다. 예시 파일(list.example.csv)만 올린다.
 domains/*/audio/
 domains/*/list.csv
 *.wav
 *.m4a
 *.mp3
+*.flac
+*.ogg
 
-# 문장별 인식 결과
+# --- 문장별 인식 결과 ---
+# 정답 열에 AI Hub 문장이 그대로 들어간다.
 results/*.csv
 
-# 환경
+# --- 로그 ---
+# 실행한 명령과 경로가 남는다. 인자에 키가 섞였을 가능성을 배제할 수 없다.
+*.log
+*.out
+nohup.out
+
+# --- 로컬 환경 (사람마다 다르고 비밀값이 섞인다) ---
 .venv/
 __pycache__/
 .env
+.env.*
+!.env.example
+
+# --- 에디터와 OS ---
+# JetBrains는 dataSources.local.xml 등에 DB 접속 정보를 저장할 수 있다.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
